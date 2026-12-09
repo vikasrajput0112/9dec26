@@ -1,0 +1,118 @@
+name: Stationery Website - PROD
+
+# PRODUCTION: runs ONLY manually (Actions -> "Stationery Website - PROD" -> Run workflow -> branch: production)
+# Commits to production do NOT trigger it automatically.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prod-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1) Build and test
+  build-and-test:
+    name: Build and test (prod)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Allow only the production branch
+        if: github.ref != 'refs/heads/production'
+        run: |
+          echo "Production can only be deployed from the 'production' branch (you selected: ${{ github.ref_name }})."
+          exit 1
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint HTML
+        run: npx --yes htmlhint "**/*.html"
+
+      - name: Check JavaScript syntax
+        run: node --check js/main.js
+
+      - name: Smoke test - serve site and check every page loads
+        run: |
+          npx --yes http-server . -p 8080 -s &
+          sleep 3
+          for page in index.html products.html contact.html css/style.css js/main.js; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/$page)
+            echo "$page -> $code"
+            if [ "$code" != "200" ]; then echo "FAILED: $page"; exit 1; fi
+          done
+
+      - name: Collect site files
+        run: |
+          mkdir -p site
+          cp *.html site/
+          cp -r css js site/
+
+      - name: Upload site build (prod)
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stationery-website-prod
+          path: site/
+          retention-days: 7
+
+  # 2) Deploy to GitHub Pages at the root URL (keeps the /beta/ folder intact)
+  deploy:
+    name: Deploy (prod)
+    if: github.event_name != 'pull_request'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # push the files to the gh-pages branch (storage)
+      pages: write             # publish to GitHub Pages
+      id-token: write          # required by actions/deploy-pages
+    concurrency:
+      group: gh-pages-deploy   # shared with beta so they never deploy at the same time
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+    steps:
+      - name: Download site build
+        uses: actions/download-artifact@v4
+        with:
+          name: stationery-website-prod
+          path: site
+
+      # Step A: store prod files at the root of gh-pages (keeps the beta/ folder)
+      - name: Save prod files to gh-pages (root)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./site
+          keep_files: true
+          commit_message: "Deploy prod: ${{ github.sha }}"
+
+      # Step B: publish the whole gh-pages branch (root + /beta/) to GitHub Pages
+      - name: Checkout gh-pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages-site
+
+      - name: Remove git metadata
+        run: rm -rf pages-site/.git
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Show prod URL
+        run: echo "Prod site -> https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
