@@ -2,10 +2,6 @@ name: Stationery Website - PROD
 
 # Runs ONLY for commits / pull requests on the prod branch
 on:
-  push:
-    branches: [ prod ]
-  pull_request:
-    branches: [ prod ]
   workflow_dispatch:
 
 permissions:
