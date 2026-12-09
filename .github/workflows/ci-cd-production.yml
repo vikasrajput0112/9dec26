@@ -1,7 +1,7 @@
 name: Stationery Website - PROD
 
-# PRODUCTION: runs ONLY manually (Actions -> "Stationery Website - PROD" -> Run workflow -> branch: prod)
-# Commits to prod do NOT trigger it automatically.
+# PRODUCTION: runs ONLY manually (Actions -> "Stationery Website - PROD" -> Run workflow -> branch: production)
+# Commits to production do NOT trigger it automatically.
 on:
   workflow_dispatch:
 
@@ -18,10 +18,10 @@ jobs:
     name: Build and test (prod)
     runs-on: ubuntu-latest
     steps:
-      - name: Allow only the prod branch
-        if: github.ref != 'refs/heads/prod'
+      - name: Allow only the production branch
+        if: github.ref != 'refs/heads/production'
         run: |
-          echo "Production can only be deployed from the 'prod' branch (you selected: ${{ github.ref_name }})."
+          echo "Production can only be deployed from the 'production' branch (you selected: ${{ github.ref_name }})."
           exit 1
 
       - name: Checkout code
@@ -115,4 +115,4 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Show prod URL
-        run: echo "Prod site → https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+        run: echo "Prod site -> https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
