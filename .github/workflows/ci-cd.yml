@@ -1,26 +1,24 @@
-name: Stationery Website CI/CD
+name: Stationery Website - BETA
 
-
+# Runs ONLY for commits / pull requests on the beta branch
 on:
   push:
-    branches: [ main ]
+    branches: [ beta ]
   pull_request:
-    branches: [ main ]
+    branches: [ beta ]
   workflow_dispatch:
 
-# Needed for deploying to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: beta-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # 1) Check the HTML, CSS and JS on every push and pull request
+  # 1) Build and test
   build-and-test:
+    name: Build and test (beta)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -47,21 +45,72 @@ jobs:
             if [ "$code" != "200" ]; then echo "FAILED: $page"; exit 1; fi
           done
 
-      - name: Upload site as Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
+      - name: Collect site files
+        run: |
+          mkdir -p site
+          cp *.html site/
+          cp -r css js site/
 
-  # 2) Deploy to GitHub Pages (only on push to main / manual run)
+      - name: Upload site build (beta)
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stationery-website-beta
+          path: site/
+          retention-days: 7
+
+  # 2) Deploy to GitHub Pages under /beta/ (prod stays at the root URL)
+  #    Works with Settings -> Pages -> Source = "GitHub Actions".
   deploy:
+    name: Deploy (beta)
     if: github.event_name != 'pull_request'
     needs: build-and-test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write          # push the files to the gh-pages branch (storage)
+      pages: write             # publish to GitHub Pages
+      id-token: write          # required by actions/deploy-pages
+    concurrency:
+      group: gh-pages-deploy   # shared with prod so they never deploy at the same time
+      cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/beta/
     steps:
+      - name: Download site build
+        uses: actions/download-artifact@v4
+        with:
+          name: stationery-website-beta
+          path: site
+
+      # Step A: store beta files in gh-pages/beta (prod files at the root are kept)
+      - name: Save beta files to gh-pages/beta
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./site
+          destination_dir: beta
+          commit_message: "Deploy beta: ${{ github.sha }}"
+
+      # Step B: publish the whole gh-pages branch (prod root + /beta/) to GitHub Pages
+      - name: Checkout gh-pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages-site
+
+      - name: Remove git metadata
+        run: rm -rf pages-site/.git
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Show beta URL
+        run: echo "Beta site → https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/beta/"
