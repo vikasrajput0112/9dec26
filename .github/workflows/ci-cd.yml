@@ -1,26 +1,23 @@
-name: Stationery Website CI/CD
+name: Stationery Website - BETA
 
-
+# Runs ONLY for commits / pull requests on the beta branch
 on:
   push:
-    branches: [ main ]
+    branches: [ beta ]
   pull_request:
-    branches: [ main ]
+    branches: [ beta ]
   workflow_dispatch:
 
-# Needed for deploying to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: beta-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # 1) Check the HTML, CSS and JS on every push and pull request
   build-and-test:
+    name: Build and test (beta)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -47,21 +44,13 @@ jobs:
             if [ "$code" != "200" ]; then echo "FAILED: $page"; exit 1; fi
           done
 
-      - name: Upload site as Pages artifact
+      - name: Upload site build (beta)
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
-          path: .
-
-  # 2) Deploy to GitHub Pages (only on push to main / manual run)
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: build-and-test
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: stationery-website-beta
+          path: |
+            *.html
+            css/
+            js/
+          retention-days: 7
