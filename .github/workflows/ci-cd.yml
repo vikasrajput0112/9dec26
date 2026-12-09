@@ -1,6 +1,5 @@
 name: Stationery Website - BETA
 
-
 # Runs ONLY for commits / pull requests on the beta branch
 on:
   push:
