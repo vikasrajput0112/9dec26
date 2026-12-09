@@ -1,0 +1,66 @@
+name: Stationery Website CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+# Needed for deploying to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # 1) Check the HTML, CSS and JS on every push and pull request
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint HTML
+        run: npx --yes htmlhint "**/*.html"
+
+      - name: Check JavaScript syntax
+        run: node --check js/main.js
+
+      - name: Smoke test - serve site and check every page loads
+        run: |
+          npx --yes http-server . -p 8080 -s &
+          sleep 3
+          for page in index.html products.html contact.html css/style.css js/main.js; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/$page)
+            echo "$page -> $code"
+            if [ "$code" != "200" ]; then echo "FAILED: $page"; exit 1; fi
+          done
+
+      - name: Upload site as Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  # 2) Deploy to GitHub Pages (only on push to main / manual run)
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
