@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inkwell Stationery | Home</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">✎ Inkwell</a>
+      <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="products.html">Products</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <span class="cart">Cart: <strong id="cart-count">0</strong></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Everything you need to write, draw and organise</h1>
+        <p>Notebooks, pens, pencils, art supplies and office essentials, picked for quality and priced for everyone.</p>
+        <a href="products.html" class="btn">Shop products</a>
+      </div>
+    </section>
+
+    <section class="container">
+      <h2 class="section-title">Shop by category</h2>
+      <div class="grid">
+        <a class="card category" href="products.html?cat=notebooks">
+          <div class="emoji">📓</div>
+          <h3>Notebooks</h3>
+          <p>Ruled, dotted and plain pages.</p>
+        </a>
+        <a class="card category" href="products.html?cat=pens">
+          <div class="emoji">🖊️</div>
+          <h3>Pens</h3>
+          <p>Gel, ballpoint and fountain pens.</p>
+        </a>
+        <a class="card category" href="products.html?cat=art">
+          <div class="emoji">🎨</div>
+          <h3>Art supplies</h3>
+          <p>Colours, sketch pencils and brushes.</p>
+        </a>
+        <a class="card category" href="products.html?cat=office">
+          <div class="emoji">📎</div>
+          <h3>Office</h3>
+          <p>Staplers, clips, files and folders.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="container features">
+      <div><h3>🚚 Free delivery</h3><p>On all orders above ₹499.</p></div>
+      <div><h3>↩️ Easy returns</h3><p>7-day no-questions return policy.</p></div>
+      <div><h3>🏫 Bulk orders</h3><p>Special prices for schools and offices.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="year"></span> Inkwell Stationery. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
