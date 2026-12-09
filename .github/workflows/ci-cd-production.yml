@@ -1,6 +1,7 @@
 name: Stationery Website - PROD
 
-# Runs ONLY for commits / pull requests on the prod branch
+# PRODUCTION: runs ONLY manually (Actions -> "Stationery Website - PROD" -> Run workflow -> branch: prod)
+# Commits to prod do NOT trigger it automatically.
 on:
   workflow_dispatch:
 
@@ -17,6 +18,12 @@ jobs:
     name: Build and test (prod)
     runs-on: ubuntu-latest
     steps:
+      - name: Allow only the prod branch
+        if: github.ref != 'refs/heads/prod'
+        run: |
+          echo "Production can only be deployed from the 'prod' branch (you selected: ${{ github.ref_name }})."
+          exit 1
+
       - name: Checkout code
         uses: actions/checkout@v4
 
