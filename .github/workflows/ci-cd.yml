@@ -1,11 +1,11 @@
-name: Stationery Website - BETA
+name: Stationery Website - UAT
 
 # Runs ONLY for commits / pull requests on the beta branch
 on:
   push:
-    branches: [ beta ]
+    branches: [ uat ]
   pull_request:
-    branches: [ beta ]
+    branches: [ uat ]
   workflow_dispatch:
 
 permissions:
