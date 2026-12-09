@@ -1,24 +1,24 @@
-name: Stationery Website - BETA
+name: Stationery Website - PROD
 
-# Runs ONLY for commits / pull requests on the beta branch
+# Runs ONLY for commits / pull requests on the prod branch
 on:
   push:
-    branches: [ beta ]
+    branches: [ prod ]
   pull_request:
-    branches: [ beta ]
+    branches: [ prod ]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: beta-${{ github.ref }}
+  group: prod-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   # 1) Build and test
   build-and-test:
-    name: Build and test (beta)
+    name: Build and test (prod)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -51,18 +51,17 @@ jobs:
           cp *.html site/
           cp -r css js site/
 
-      - name: Upload site build (beta)
+      - name: Upload site build (prod)
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: stationery-website-beta
+          name: stationery-website-prod
           path: site/
           retention-days: 7
 
-  # 2) Deploy to GitHub Pages under /beta/ (prod stays at the root URL)
-  #    Works with Settings -> Pages -> Source = "GitHub Actions".
+  # 2) Deploy to GitHub Pages at the root URL (keeps the /beta/ folder intact)
   deploy:
-    name: Deploy (beta)
+    name: Deploy (prod)
     if: github.event_name != 'pull_request'
     needs: build-and-test
     runs-on: ubuntu-latest
@@ -71,29 +70,29 @@ jobs:
       pages: write             # publish to GitHub Pages
       id-token: write          # required by actions/deploy-pages
     concurrency:
-      group: gh-pages-deploy   # shared with prod so they never deploy at the same time
+      group: gh-pages-deploy   # shared with beta so they never deploy at the same time
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/beta/
+      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
       - name: Download site build
         uses: actions/download-artifact@v4
         with:
-          name: stationery-website-beta
+          name: stationery-website-prod
           path: site
 
-      # Step A: store beta files in gh-pages/beta (prod files at the root are kept)
-      - name: Save beta files to gh-pages/beta
+      # Step A: store prod files at the root of gh-pages (keeps the beta/ folder)
+      - name: Save prod files to gh-pages (root)
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: ./site
-          destination_dir: beta
-          commit_message: "Deploy beta: ${{ github.sha }}"
+          keep_files: true
+          commit_message: "Deploy prod: ${{ github.sha }}"
 
-      # Step B: publish the whole gh-pages branch (prod root + /beta/) to GitHub Pages
+      # Step B: publish the whole gh-pages branch (root + /beta/) to GitHub Pages
       - name: Checkout gh-pages branch
         uses: actions/checkout@v4
         with:
@@ -112,5 +111,5 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      - name: Show beta URL
-        run: echo "Beta site → https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/beta/"
+      - name: Show prod URL
+        run: echo "Prod site → https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
