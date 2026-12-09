@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inkwell Stationery | Contact</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">✎ Inkwell</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="contact.html" class="active">Contact</a>
+      </nav>
+      <span class="cart">Cart: <strong id="cart-count">0</strong></span>
+    </div>
+  </header>
+
+  <main class="container contact-layout">
+    <section>
+      <h1 class="page-title">Contact us</h1>
+      <p>Questions about an order or need a bulk quote? Send us a message and we'll reply within one working day.</p>
+      <ul class="contact-info">
+        <li>📍 12 Market Road, New Delhi</li>
+        <li>📞 <a href="tel:+919876598765">+91 98765 98765</a></li>
+        <li>✉️ <a href="mailto:testemail@gmail.com">testemail@gmail.com</a></li>
+        <li>🕘 Mon–Sat, 10:00–19:00</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <form id="contact-form" novalidate>
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="topic">Topic</label>
+        <select id="topic" name="topic">
+          <option>General question</option>
+          <option>Order status</option>
+          <option>Bulk order</option>
+        </select>
+
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5" required></textarea>
+
+        <button type="submit" class="btn">Send message</button>
+        <p id="form-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="year"></span> Inkwell Stationery. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
