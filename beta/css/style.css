@@ -48,6 +48,7 @@ nav a:hover, nav a.active { color: var(--accent); }
 
 /* Titles */
 .section-title, .page-title { color: var(--primary); margin: 2rem 0 1.5rem; }
+.page-intro { color: var(--muted); max-width: 720px; margin-bottom: 1.5rem; }
 
 /* Grid & cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.5rem; }
@@ -84,10 +85,29 @@ form .btn { margin-top: 1.25rem; }
 #form-status.ok { color: #2e7d32; }
 #form-status.err { color: #d9534f; }
 
+/* About and customer care */
+.content-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  margin-bottom: 1.5rem;
+}
+.content-card h2 { color: var(--primary); margin-bottom: .75rem; }
+.content-card p + p { margin-top: .75rem; }
+.policy-list { margin: 1rem 0 1.5rem 1.25rem; }
+.policy-list li { margin-bottom: .5rem; }
+.care-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start; }
+details { border-top: 1px solid #e2e2e2; padding: .85rem 0; }
+details:first-of-type { border-top: none; }
+summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+details p { color: var(--muted); margin-top: .65rem; }
+
 /* Footer */
 .site-footer { background: #1f2f48; color: #cfd8e6; text-align: center; padding: 1.25rem 0; }
 
 @media (max-width: 720px) {
   .contact-layout { grid-template-columns: 1fr; }
+  .care-grid { grid-template-columns: 1fr; }
   nav a { margin: 0 .4rem; }
 }
